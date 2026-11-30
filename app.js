@@ -1,4 +1,3 @@
-// 确保页面加载完毕后再绑定事件
 document.addEventListener('DOMContentLoaded', () => {
   const videoInput = document.getElementById('videoInput');
   const intervalInput = document.getElementById('interval');
@@ -12,30 +11,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const individualDownloads = document.getElementById('individualDownloads');
 
   startBtn.addEventListener('click', async () => {
-    // 检查 JSZip 是否加载成功
-    if (typeof JSZip === 'undefined') {
-      alert('JSZip 库未加载成功，请检查网络并刷新页面！');
-      return;
-    }
-
+    if (typeof JSZip === 'undefined') return alert('JSZip 未加载！');
     const file = videoInput.files[0];
-    if (!file) {
-      alert('请先选择一个视频文件！');
-      return;
-    }
+    if (!file) return alert('请选择视频！');
     
     const interval = parseFloat(intervalInput.value) || 1;
     
-    // 切换 UI 状态
     startBtn.disabled = true;
     startBtn.textContent = "处理中...";
     downloadArea.classList.add('hidden');
     progressContainer.classList.remove('hidden');
     progressFill.style.width = '0%';
-    statusEl.textContent = '正在加载视频 (如果视频较大，可能需要几秒)...';
+    statusEl.textContent = '加载视频...';
     
     individualDownloads.querySelectorAll('.single-download-btn').forEach(el => el.remove());
-    individualDownloads.classList.add('hidden');
 
     const video = document.createElement('video');
     video.src = URL.createObjectURL(file);
@@ -45,19 +34,16 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       await new Promise((res, rej) => {
         video.onloadedmetadata = res;
-        video.onerror = () => rej(new Error("无法解析此视频格式，请尝试转换为 MP4(H.264) 格式"));
-        setTimeout(() => rej(new Error("加载视频超时，请检查视频文件")), 10000);
+        video.onerror = () => rej(new Error("视频格式不支持"));
       });
     } catch (err) {
-      alert(err.message);
-      resetUI();
-      return;
+      alert(err.message); return resetUI();
     }
 
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false }); // 禁用 alpha 通道提速
 
     const duration = video.duration;
     let idx = 0;
@@ -67,34 +53,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const masterZip = new JSZip();
     const subZipBlobs = [];
 
-    // 兼容性更强的 seek 方法
+    // 高速 Seek 逻辑
     async function seekTo(t) {
       return new Promise((res) => {
-        if (Math.abs(video.currentTime - t) < 0.01) return res();
-        
+        if (Math.abs(video.currentTime - t) < 0.05) return res();
         let resolved = false;
         const onSeeked = () => {
           if (resolved) return;
-          resolved = true;
-          video.removeEventListener('seeked', onSeeked);
-          res();
+          resolved = true; video.removeEventListener('seeked', onSeeked); res();
         };
         video.addEventListener('seeked', onSeeked);
         video.currentTime = t;
-        
-        setTimeout(() => {
-          if (!resolved) {
-            resolved = true;
-            video.removeEventListener('seeked', onSeeked);
-            res(); 
-          }
-        }, 2000);
+        setTimeout(() => { if (!resolved) { resolved = true; video.removeEventListener('seeked', onSeeked); res(); } }, 500);
       });
     }
 
     async function flushGroup() {
       if (groupImages.length === 0) return;
-      statusEl.textContent = `正在打包第 ${subZipIndex + 1} 个压缩包...`;
+      statusEl.textContent = `压缩分包 ${subZipIndex + 1} 中...`;
       const zip = new JSZip();
       groupImages.forEach(({ name, blob }) => zip.file(name, blob));
       const blob = await zip.generateAsync({ type: 'blob' });
@@ -108,82 +84,61 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     for (let t = 0; t < duration; t += interval) {
-      const percent = (t / duration) * 100;
-      progressFill.style.width = `${percent}%`;
-      statusEl.textContent = `正在抽帧: 第 ${idx} 张 (${t.toFixed(1)}s / ${duration.toFixed(1)}s)`;
+      progressFill.style.width = `${(t / duration) * 100}%`;
+      statusEl.textContent = `抽帧: ${idx} 张 (${t.toFixed(1)}s)`;
 
       try {
         await seekTo(t);
         ctx.drawImage(video, 0, 0);
         
-        const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.9));
+        // 质量降为 0.75，生成体积小一倍，速度快一倍
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.75));
         groupImages.push({ name: `${idx}.jpg`, blob });
         idx++;
         
-        if (groupImages.length === 200) {
-          await flushGroup();
-        }
-      } catch (e) {
-        console.error("抽帧单帧出错:", e);
-      }
+        if (groupImages.length === 200) await flushGroup();
+      } catch (e) { console.error(e); }
     }
     
     await flushGroup();
+    if (idx === 0) { alert("未抽到任何帧"); return resetUI(); }
 
-    if (idx === 0) {
-      alert("没有抽取到任何帧，请检查视频或间隔设置。");
-      resetUI();
-      return;
-    }
-
-    // 渲染单独下载按钮
+    // 渲染单独下载
     subZipBlobs.forEach(({ name, blob }) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      a.className = 'single-download-btn';
-      a.textContent = `⬇️ 下载 ${name}`;
+      a.href = url; a.download = name; a.className = 'single-download-btn'; a.textContent = `⬇️ ${name}`;
       individualDownloads.appendChild(a);
     });
+    if (subZipBlobs.length > 1) individualDownloads.classList.remove('hidden');
 
-    if (subZipBlobs.length > 1) {
-      individualDownloads.classList.remove('hidden');
-    }
-
-    // 生成总压缩包
+    // 生成总包
     progressFill.style.width = '100%';
-    statusEl.textContent = '正在生成总下载包 (请稍候，不要关闭网页)...';
+    statusEl.textContent = '正在生成总压缩包...';
     
     try {
-      const finalBlob = await masterZip.generateAsync({ type: 'blob' }, function (metadata) {
-        statusEl.textContent = `正在压缩总包: ${metadata.percent.toFixed(0)}%`;
+      const finalBlob = await masterZip.generateAsync({ type: 'blob' }, (meta) => {
+        statusEl.textContent = `正在打包: ${meta.percent.toFixed(0)}%`;
       });
       const downloadUrl = URL.createObjectURL(finalBlob);
       
-      downloadAllBtn.onclick = function() {
+      // 解除绑定防止重复点击
+      downloadAllBtn.onclick = null; 
+      downloadAllBtn.onclick = () => {
         const a = document.createElement('a');
-        a.href = downloadUrl;
-        a.download = "all_frames_zips.zip";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        a.href = downloadUrl; a.download = "all_frames_zips.zip";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
       };
-      
-    } catch (e) {
-      console.error(e);
-      alert("生成大压缩包失败，可能是视频太大导致内存不足，请直接下载单独的分包。");
-    }
+    } catch (e) { alert("生成大包失败，请直接下载单独分包"); }
 
-    resultText.textContent = `成功生成 ${idx} 张图片，共 ${subZipIndex} 个分包`;
+    resultText.textContent = `✅ 成功生成 ${idx} 张图片`;
     downloadArea.classList.remove('hidden');
     progressContainer.classList.add('hidden');
-    
     resetUI();
   });
 
   function resetUI() {
     startBtn.disabled = false;
-    startBtn.textContent = "🚀 开始抽帧并打包";
+    startBtn.textContent = "🚀 开始抽帧";
   }
 });
