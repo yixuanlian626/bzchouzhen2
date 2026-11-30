@@ -92,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.drawImage(video, 0, 0);
         
         // 质量降为 0.75，生成体积小一倍，速度快一倍
-        const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.75));
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.6));
         groupImages.push({ name: `${idx}.jpg`, blob });
         idx++;
         
