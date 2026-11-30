@@ -11,8 +11,19 @@
     <h2>🎥 视频抽帧打包</h2>
     <p class="subtitle">纯本地处理，安全无上传</p>
 
-    <div class="input-group">
+    <!-- 加大拖拽上传区域 -->
+    <div class="upload-zone">
       <input type="file" id="videoInput" accept="video/mp4,video/*">
+      <div class="upload-content">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <p class="upload-title">点击选择视频 或 拖拽视频至此</p>
+        <p class="upload-hint">支持 MP4 等格式</p>
+        <p class="upload-filename" id="fileNameDisplay">未选择任何文件</p>
+      </div>
     </div>
 
     <div class="input-group flex-row">
@@ -41,5 +52,14 @@
 
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="app.js"></script>
+  <script>
+    // 增加一点小逻辑：选中文件后在界面上显示文件名
+    document.getElementById('videoInput').addEventListener('change', function(e) {
+      const fileName = e.target.files[0] ? e.target.files[0].name : '未选择任何文件';
+      document.getElementById('fileNameDisplay').textContent = '已选择: ' + fileName;
+      document.querySelector('.upload-zone').style.borderColor = '#3B82F6';
+      document.querySelector('.upload-zone').style.background = '#EFF6FF';
+    });
+  </script>
 </body>
 </html>
