@@ -92,7 +92,7 @@ button:disabled { background-color: var(--border); cursor: not-allowed; }
 }
 .success-icon { font-size: 2rem; margin-bottom: 8px; }
 #downloadArea h3 { color: #065F46; margin-bottom: 8px; }
-.hint { font-size: 0.8rem; color: #047857; margin-bottom: 16px; }
+.download-options p, .divider span { font-size: 0.85rem; color: #047857; margin-bottom: 12px; }
 
 .download-btn {
   display: inline-block;
@@ -103,35 +103,24 @@ button:disabled { background-color: var(--border); cursor: not-allowed; }
   border-radius: 8px;
   font-weight: 600;
   transition: background-color 0.2s;
+  width: 100%;
 }
 .download-btn:hover { background-color: #059669; }
-.download-options { margin-bottom: 20px; }
-.master-btn {
-  display: block;
-  font-size: 1.1rem;
-  margin: 15px auto;
-  max-width: 300px;
-}
 
 .divider {
   text-align: center;
   border-bottom: 1px solid var(--border);
   line-height: 0.1em;
-  margin: 20px 0 20px;
+  margin: 20px 0;
 }
-.divider span {
-  background: #ECFDF5;
-  padding: 0 10px;
-  color: var(--text-light);
-  font-size: 0.85rem;
-}
+.divider span { background: #ECFDF5; padding: 0 10px; }
 
 .individual-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
   max-height: 200px;
-  overflow-y: auto; /* 如果分包太多，允许滚动 */
+  overflow-y: auto;
   padding-right: 5px;
 }
 
@@ -147,7 +136,4 @@ button:disabled { background-color: var(--border); cursor: not-allowed; }
   border: 1px solid var(--border);
   transition: all 0.2s;
 }
-.single-download-btn:hover {
-  background-color: #E5E7EB;
-  border-color: #9CA3AF;
-}
+.single-download-btn:hover { background-color: #E5E7EB; border-color: #9CA3AF; }
