@@ -2,17 +2,49 @@
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
-  <title>视频抽帧打包</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视频抽帧打包工具</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h2>视频抽帧 → 每 200 张一个 zip</h2>
-  <input type="file" id="videoInput" accept="video/*">
-  <label>抽帧间隔（秒）<input type="number" id="interval" value="1" min="0.1" step="0.1"></label>
-  <button id="startBtn">开始抽帧</button>
-  <p id="status"></p>
-  <div id="downloads"></div>
+  <div class="container">
+    <header>
+      <h1>🎥 视频抽帧打包</h1>
+      <p>纯浏览器本地处理，不上传服务器，安全且无内存崩溃风险</p>
+    </header>
 
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="app.js"></script>
-</body>
-</html>
+    <div class="card">
+      <div class="input-group">
+        <label for="videoInput">选择视频文件</label>
+        <input type="file" id="videoInput" accept="video/mp4,video/x-m4v,video/*">
+      </div>
+
+      <div class="input-group">
+        <label for="interval">抽帧间隔（秒）</label>
+        <input type="number" id="interval" value="1" min="0.1" step="0.1">
+      </div>
+
+      <button id="startBtn">🚀 开始抽帧并打包</button>
+      
+      <div id="progressContainer" class="hidden">
+        <div class="progress-bar">
+          <div id="progressFill"></div>
+        </div>
+        <p id="status" class="status-text">准备中...</p>
+      </div>
+
+      <!-- 替换原来的 downloadArea -->
+      <div id="downloadArea" class="hidden">
+        <div class="success-icon">✅</div>
+        <h3 id="resultText"></h3>
+        
+        <div class="download-options">
+          <p>由于浏览器限制，建议直接下载<b>总压缩包</b>。如果你只需要某个分包，也可以单独下载：</p>
+          <a id="downloadAllBtn" class="download-btn master-btn" download="all_frames_zips.zip">📦 一键下载所有压缩包</a>
+        </div>
+        
+        <div id="individualDownloads" class="individual-list hidden">
+          <p class="divider"><span>或分别下载</span></p>
+          <!-- 单独的分包按钮会动态插入到这里 -->
+        </div>
+      </div>
