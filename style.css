@@ -1,18 +1,15 @@
 :root {
-  --primary: #4F46E5;
-  --primary-hover: #4338CA;
-  --bg: #F3F4F6;
-  --card-bg: #FFFFFF;
-  --text: #1F2937;
-  --text-light: #6B7280;
-  --border: #D1D5DB;
+  --primary: #3B82F6; /* 蓝色主色调 */
+  --primary-hover: #2563EB;
+  --bg: #F8FAFC;
+  --text: #1E293B;
+  --border: #E2E8F0;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--bg);
+  background: var(--bg);
   color: var(--text);
   display: flex;
   justify-content: center;
@@ -23,117 +20,58 @@ body {
 
 .container {
   width: 100%;
-  max-width: 500px;
-}
-
-header { text-align: center; margin-bottom: 24px; }
-header h1 { font-size: 1.8rem; color: var(--primary); margin-bottom: 8px; }
-header p { color: var(--text-light); font-size: 0.9rem; }
-
-.card {
-  background: var(--card-bg);
+  max-width: 460px;
+  background: white;
   padding: 30px;
-  border-radius: 16px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
 }
 
-.input-group { margin-bottom: 20px; display: flex; flex-direction: column; }
-.input-group label { font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
-.input-group input {
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: border-color 0.2s;
-}
-.input-group input:focus { outline: none; border-color: var(--primary); }
+h2 { text-align: center; margin-bottom: 5px; font-size: 1.5rem; }
+.subtitle { text-align: center; color: #64748B; font-size: 0.9rem; margin-bottom: 25px; }
+
+.input-group { margin-bottom: 15px; }
+.flex-row { display: flex; justify-content: space-between; align-items: center; }
+.flex-row input { width: 100px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; text-align: center;}
+input[type="file"] { width: 100%; padding: 10px; border: 1px dashed var(--border); border-radius: 6px; background: #F8FAFC;}
 
 button {
   width: 100%;
-  padding: 14px;
-  background-color: var(--primary);
+  padding: 12px;
+  background: var(--primary);
   color: white;
   border: none;
-  border-radius: 8px;
-  font-size: 1.1rem;
+  border-radius: 6px;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
 }
-button:hover { background-color: var(--primary-hover); }
-button:disabled { background-color: var(--border); cursor: not-allowed; }
+button:hover { background: var(--primary-hover); }
+button:disabled { background: #94A3B8; cursor: not-allowed; }
 
 .hidden { display: none !important; }
 
-#progressContainer { margin-top: 24px; text-align: center; }
-.progress-bar {
-  width: 100%;
-  height: 10px;
-  background-color: var(--bg);
-  border-radius: 5px;
-  overflow: hidden;
-  margin-bottom: 8px;
-}
-#progressFill {
-  height: 100%;
-  width: 0%;
-  background-color: var(--primary);
-  transition: width 0.1s ease;
-}
-.status-text { font-size: 0.85rem; color: var(--text-light); }
+#progressContainer { margin-top: 20px; }
+.progress-bar { width: 100%; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+#progressFill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
+.status-text { font-size: 0.85rem; color: #64748B; text-align: center; }
 
-#downloadArea {
-  margin-top: 24px;
-  text-align: center;
-  padding: 20px;
-  background: #ECFDF5;
-  border: 1px solid #A7F3D0;
-  border-radius: 8px;
-}
-.success-icon { font-size: 2rem; margin-bottom: 8px; }
-#downloadArea h3 { color: #065F46; margin-bottom: 8px; }
-.download-options p, .divider span { font-size: 0.85rem; color: #047857; margin-bottom: 12px; }
+#downloadArea { margin-top: 20px; text-align: center; border-top: 1px solid var(--border); padding-top: 20px; }
+#resultText { color: #10B981; margin-bottom: 15px; font-size: 1.1rem; }
 
-.download-btn {
-  display: inline-block;
-  padding: 12px 24px;
-  background-color: #10B981;
-  color: white;
-  text-decoration: none;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: background-color 0.2s;
-  width: 100%;
-}
-.download-btn:hover { background-color: #059669; }
+.download-btn { background: #10B981; display: inline-block; text-decoration: none; margin-bottom: 15px;}
+.download-btn:hover { background: #059669; }
 
-.divider {
-  text-align: center;
-  border-bottom: 1px solid var(--border);
-  line-height: 0.1em;
-  margin: 20px 0;
-}
-.divider span { background: #ECFDF5; padding: 0 10px; }
+.divider { color: #94A3B8; font-size: 0.85rem; margin: 15px 0; }
 
-.individual-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 200px;
-  overflow-y: auto;
-  padding-right: 5px;
-}
-
+.individual-list { display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow-y: auto; }
 .single-download-btn {
-  display: block;
-  padding: 10px;
-  background-color: #F3F4F6;
+  padding: 8px;
+  background: #F1F5F9;
   color: var(--text);
   text-decoration: none;
   border-radius: 6px;
   font-size: 0.9rem;
   text-align: center;
-  border: 1px solid var(--border);
-  transition: all 0.2s;
 }
-.single-download-btn:hover { background-color: #E5E7EB; border-color: #9CA3AF; }
+.single-download-btn:hover { background: #E2E8F0; }
