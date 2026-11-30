@@ -1,5 +1,5 @@
 :root {
-  --primary: #3B82F6; /* 蓝色主色调 */
+  --primary: #3B82F6;
   --primary-hover: #2563EB;
   --bg: #F8FAFC;
   --text: #1E293B;
@@ -28,12 +28,73 @@ body {
 }
 
 h2 { text-align: center; margin-bottom: 5px; font-size: 1.5rem; }
-.subtitle { text-align: center; color: #64748B; font-size: 0.9rem; margin-bottom: 25px; }
+.subtitle { text-align: center; color: #64748B; font-size: 0.9rem; margin-bottom: 20px; }
+
+/* ============== 大号拖拽上传框样式 ============== */
+.upload-zone {
+  position: relative;
+  width: 100%;
+  height: 180px; /* 加大高度 */
+  border: 2px dashed #CBD5E1;
+  border-radius: 10px;
+  background: #F8FAFC;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  transition: all 0.2s ease;
+  margin-bottom: 20px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.upload-zone:hover {
+  border-color: var(--primary);
+  background: #EFF6FF;
+}
+
+.upload-zone input[type="file"] {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  opacity: 0; /* 隐藏原始输入框，但让它覆盖全区域接收点击和拖拽 */
+  cursor: pointer;
+  z-index: 10;
+}
+
+.upload-content {
+  pointer-events: none; /* 让鼠标事件穿透到 input */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.upload-hint {
+  font-size: 0.8rem;
+  color: #94A3B8;
+}
+
+.upload-filename {
+  font-size: 0.85rem;
+  color: var(--primary);
+  font-weight: 500;
+  margin-top: 5px;
+  max-width: 90%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ============================================== */
 
 .input-group { margin-bottom: 15px; }
 .flex-row { display: flex; justify-content: space-between; align-items: center; }
 .flex-row input { width: 100px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; text-align: center;}
-input[type="file"] { width: 100%; padding: 10px; border: 1px dashed var(--border); border-radius: 6px; background: #F8FAFC;}
 
 button {
   width: 100%;
